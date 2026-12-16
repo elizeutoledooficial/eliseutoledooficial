@@ -95,7 +95,7 @@
   </div>
 
   <!-- 3. SEU LINK DIRETO DE ÁUDIO -->
-  <audio id="radioAudio" autoplay preload="none">
+  <audio id="radioAudio" autoplay preload="auto">
     <source src="https://moscow-classes-educated-determined.trycloudflare.com/radio.mp3" type="audio/mpeg">
     Seu navegador não suporta o player de áudio.
   </audio>
@@ -113,16 +113,22 @@
       playBtn.classList.toggle('playing', isPlaying);
     }
 
-    playBtn.addEventListener('click', () => {
+    function iniciarAudio() {
+      if (!audio.paused) return;
+      if (!audio.src && audio.querySelector('source')) {
+        audio.src = audio.querySelector('source').src;
+      }
+      audio.load();
+      setPlayingState(true);
+      audio.play().catch(() => {
+        setPlayingState(false);
+      });
+    }
+
+    playBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       if (audio.paused) {
-        if (!audio.src && audio.querySelector('source')) {
-          audio.src = audio.querySelector('source').src;
-        }
-        audio.load();
-        setPlayingState(true);
-        audio.play().catch(() => {
-          setPlayingState(false);
-        });
+        iniciarAudio();
       } else {
         audio.pause();
       }
@@ -132,11 +138,16 @@
     audio.addEventListener('pause', () => setPlayingState(false));
     audio.addEventListener('error', () => setPlayingState(false));
 
-    window.addEventListener('load', () => {
-      audio.play().catch(() => {
-        setPlayingState(false);
-      });
-    });
+    // Tenta tocar automático ao abrir a página
+    window.addEventListener('DOMContentLoaded', iniciarAudio);
+    window.addEventListener('load', iniciarAudio);
+
+    // Se o navegador bloquear o autoplay, começa no primeiro toque em qualquer lugar da tela
+    document.addEventListener('pointerdown', () => {
+      if (audio.paused) {
+        iniciarAudio();
+      }
+    }, { once: true });
   </script>
 
 </body>
