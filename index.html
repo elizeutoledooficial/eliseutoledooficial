@@ -36,12 +36,13 @@
   <audio id="audio" preload="none" playsinline></audio>
 
   <script>
-    const subdominio = "designers-ericsson-jesus-generated";
+    const parte1 = "designers-ericsson-jesus-generated";
+    const parte2 = ".trycloudflare" + ".com/radio.mp3";
     const audio = document.getElementById("audio");
     const btn = document.getElementById("btn");
     let tocando = false;
 
-    audio.src = "https://" + subdominio + "about:sanitized";
+    audio.src = "https://" + parte1 + parte2;
 
     function tocar() {
       if (!tocando) {
