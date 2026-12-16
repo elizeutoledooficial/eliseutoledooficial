@@ -1,62 +1,93 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Casa de Oração Jesus Te Chama</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rádio Casa de Oração Jesus Te Chama</title>
   <style>
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #ffffff;
+      padding: 0;
     }
-    .btn-play {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #1a56db, #0b0b9c);
-      color: #ffffff;
-      font-size: 36px;
-      cursor: pointer;
-      box-shadow: 0 10px 25px rgba(26, 86, 219, 0.45);
+    body {
+      background-color: #ffffff;
+      min-height: 100vh;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+    }
+    .capa-quadrada {
+      width: 260px;
+      height: 260px;
+      max-width: 80vw;
+      max-height: 80vw;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+    .botao-play {
+      background-color: #1d6feb;
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 72px;
+      height: 72px;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(29, 111, 235, 0.35);
+    }
+    .botao-play:active {
+      transform: scale(0.96);
+    }
+    .status {
+      font-size: 14px;
+      color: #444444;
     }
   </style>
 </head>
 <body>
+  <img
+    src="https://elizeutoledooficial.github.io/radiocasadeoracaojesustechama/logo.jpg"
+    alt="Rádio Casa de Oração Jesus Te Chama"
+    class="capa-quadrada"
+  />
 
-  <button class="btn-play" id="btn" onclick="tocar()">▶</button>
-  <audio id="audio" preload="none" playsinline></audio>
+  <button id="btnPlay" class="botao-play" aria-label="Tocar ou pausar rádio">▶</button>
+  <div id="statusText" class="status">Toque para ouvir ao vivo</div>
+
+  <audio id="playerRadio" preload="none">
+    <source src="https://moscow-classes-educated-determined.trycloudflare.com/radio.mp3" type="audio/mpeg" />
+  </audio>
 
   <script>
-    const s1 = "moscow-classes-educated-determined";
-    const s2 = ".trycloudflare" + ".com/radio.mp3";
-    const audio = document.getElementById("audio");
-    const btn = document.getElementById("btn");
-    let tocando = false;
+    const btnPlay = document.getElementById("btnPlay");
+    const playerRadio = document.getElementById("playerRadio");
+    const statusText = document.getElementById("statusText");
 
-    audio.src = "https://" + s1 + s2;
-
-    function tocar() {
-      if (!tocando) {
-        audio.load();
-        audio.play().then(() => {
-          tocando = true;
-          btn.innerText = "❚❚";
-        });
-      } else {
-        audio.pause();
-        tocando = false;
-        btn.innerText = "▶";
+    btnPlay.addEventListener("click", async () => {
+      try {
+        if (playerRadio.paused) {
+          playerRadio.load();
+          await playerRadio.play();
+          btnPlay.textContent = "❚❚";
+          statusText.textContent = "Ao vivo";
+        } else {
+          playerRadio.pause();
+          btnPlay.textContent = "▶";
+          statusText.textContent = "Pausado";
+        }
+      } catch (erro) {
+        statusText.textContent = "Não foi possível iniciar o áudio";
       }
-    }
+    });
   </script>
-
 </body>
 </html>
