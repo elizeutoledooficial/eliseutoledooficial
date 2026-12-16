@@ -1,1 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rádio Ao Vivo</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .player-card {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+    border: 1px solid rgba(37, 99, 235, 0.10);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .player-card.is-live .status-badge {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+
+  .player-card.is-live .status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.22);
+  }
+
+  .logo-frame {
+    width: 176px;
+    height: 176px;
+    border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .play-button {
+    width: 82px;
+    height: 82px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.35);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .play-button:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 18px 34px rgba(37, 99, 235, 0.45);
+  }
+
+  .play-button:active {
+    transform: scale(0.95);
+  }
+
+  .play-button svg {
+    width: 34px;
+    height: 34px;
+    fill: currentColor;
+  }
+
+  .info-text {
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.4;
+    min-height: 20px;
+  }
+</style>
+</head>
+<body>
+
+  <main class="player-card" id="playerCard">
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span id="statusLabel">Rádio Online</span>
+    </div>
+
+    <div class="logo-frame">
+      <img class="logo-img" src="https://i.ibb.co/PvGcr07n/1.png" alt="Logo da Rádio">
+    </div>
+
+    <button class="play-button" id="playButton" type="button" aria-label="Tocar ou pausar rádio">
+      <svg id="iconPlay" viewBox="0 0 24 24" style="margin-left: 3px;">
+        <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+      </svg>
+      <svg id="iconPause" viewBox="0 0 24 24" style="display: none;">
+        <rect x="6" y="5" width="4" height="14" rx="1.5"/>
+        <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+      </svg>
+    </button>
+
+    <p class="info-text" id="infoText">Toque no botão para ouvir ao vivo</p>
+  </main>
+
+  <audio id="radioStream" preload="none" playsinline>
+    <source src="https://cycles-lounge-tin-logo.trycloudflare.com/radio.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    (function () {
+      const STREAM_URL = "https://cycles-lounge-tin-logo.trycloudflare.com/radio.mp3";
+      const audio = document.getElementById("radioStream");
+      const playButton = document.getElementById("playButton");
+      const iconPlay = document.getElementById("iconPlay");
+      const iconPause = document.getElementById("iconPause");
+      const playerCard = document.getElementById("playerCard");
+      const statusLabel = document.getElementById("statusLabel");
+      const infoText = document.getElementById("infoText");
+
+      let isConnecting = false;
+
+      function atualizarVisual(estado) {
+        playerCard.classList.remove("is-live");
+
+        if (estado === "playing") {
+          iconPlay.style.display = "none";
+          iconPause.style.display = "block";
+          playerCard.classList.add("is-live");
+          statusLabel.textContent = "Ao Vivo";
+          infoText.textContent = "Transmitindo agora";
+        } else if (estado === "loading") {
+          iconPlay.style.display = "none";
+          iconPause.style.display = "block";
+          statusLabel.textContent = "Conectando";
+          infoText.textContent = "Conectando à transmissão ao vivo...";
+        } else if (estado === "error") {
+          iconPlay.style.display = "block";
+          iconPause.style.display = "none";
+          statusLabel.textContent = "Indisponível";
+          infoText.textContent = "Transmissão offline no momento. Toque para tentar de novo.";
+        } else {
+          iconPlay.style.display = "block";
+          iconPause.style.display = "none";
+          statusLabel.textContent = "Rádio Online";
+          infoText.textContent = "Toque no botão para ouvir ao vivo";
+        }
+      }
+
+      async function tocarAoVivo() {
+        if (isConnecting) return;
+        isConnecting = true;
+        atualizarVisual("loading");
+
+        try {
+          // Reconecta ao ponto atual da transmissão ao vivo evitando buffer antigo
+          audio.pause();
+          audio.src = STREAM_URL + "?t=" + Date.now();
+          audio.load();
+          await audio.play();
+          atualizarVisual("playing");
+        } catch (err) {
+          atualizarVisual("error");
+        } finally {
+          isConnecting = false;
+        }
+      }
+
+      function pausarRadio() {
+        isConnecting = false;
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+        atualizarVisual("paused");
+      }
+
+      playButton.addEventListener("click", () => {
+        const estaTocando = !audio.paused && !audio.ended;
+        if (estaTocando || isConnecting) {
+          pausarRadio();
+        } else {
+          tocarAoVivo();
+        }
+      });
+
+      audio.addEventListener("playing", () => atualizarVisual("playing"));
+      audio.addEventListener("waiting", () => {
+        if (!audio.paused) atualizarVisual("loading");
+      });
+      audio.addEventListener("pause", () => {
+        if (!isConnecting) atualizarVisual("paused");
+      });
+      audio.addEventListener("error", () => {
+        if (!isConnecting) atualizarVisual("error");
+      });
+    })();
+  </script>
+
+</body>
+</html>
