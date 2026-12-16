@@ -3,247 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rádio Ao Vivo</title>
+<title>Player da Rádio</title>
 <style>
-  * {
-    box-sizing: border-box;
+  /* --- ESTILO GERAL (FUNDO BRANCO) --- */
+  html, body {
     margin: 0;
     padding: 0;
-  }
-
-  html, body {
     width: 100%;
     height: 100%;
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
-
-  .player-card {
-    width: 100%;
-    max-width: 340px;
-    background: #ffffff;
-    border-radius: 28px;
-    padding: 28px 24px;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
-    border: 1px solid rgba(37, 99, 235, 0.10);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    text-align: center;
-  }
-
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #94a3b8;
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
-  }
-
-  .player-card.is-live .status-badge {
-    background: #fef2f2;
-    color: #dc2626;
-  }
-
-  .player-card.is-live .status-dot {
-    background: #ef4444;
-    box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.22);
-  }
-
-  .logo-frame {
-    width: 176px;
-    height: 176px;
-    border-radius: 22px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    background-color: #ffffff;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
   }
 
-  .logo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
+  .radio-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 16px;
   }
 
-  .play-button {
-    width: 82px;
-    height: 82px;
+  /* --- ESTILO DA IMAGEM QUADRADA ORIGINAL --- */
+  .logo-img {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    display: block;
+    background-color: #ffffff;
+  }
+
+  /* --- ESTILO DO BOTÃO PLAY --- */
+  .play-btn {
+    width: 84px;
+    height: 84px;
+    padding: 0;
     border: none;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    color: #ffffff;
+    background: transparent;
+    color: #2563eb;
     display: flex;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.35);
-    transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    outline: none;
     -webkit-tap-highlight-color: transparent;
+    transition: transform 0.18s ease, color 0.2s ease, filter 0.2s ease;
   }
 
-  .play-button:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 0 18px 34px rgba(37, 99, 235, 0.45);
+  .play-btn:hover {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 12px rgba(37, 99, 235, 0.45));
   }
 
-  .play-button:active {
+  .play-btn:active {
     transform: scale(0.95);
   }
 
-  .play-button svg {
-    width: 34px;
-    height: 34px;
-    fill: currentColor;
+  .play-btn.playing {
+    color: #1d4ed8;
   }
 
-  .info-text {
-    font-size: 14px;
-    color: #475569;
-    line-height: 1.4;
-    min-height: 20px;
+  .play-btn svg {
+    width: 68px;
+    height: 68px;
+    fill: currentColor;
   }
 </style>
 </head>
 <body>
 
-  <main class="player-card" id="playerCard">
-    <div class="status-badge">
-      <span class="status-dot"></span>
-      <span id="statusLabel">Rádio Online</span>
-    </div>
+  <div class="radio-box">
 
-    <div class="logo-frame">
-      <img class="logo-img" src="https://i.ibb.co/PvGcr07n/1.png" alt="Logo da Rádio">
-    </div>
+    <!-- 1. IMAGEM DA RÁDIO (QUADRADA SEM CORTES) -->
+    <img class="logo-img" src="https://i.ibb.co/PvGcr07n/1.png" alt="Logo da Rádio">
 
-    <button class="play-button" id="playButton" type="button" aria-label="Tocar ou pausar rádio">
-      <svg id="iconPlay" viewBox="0 0 24 24" style="margin-left: 3px;">
-        <path d="M8 5.5v13l11-6.5-11-6.5z"/>
+    <!-- 2. BOTÃO DE PLAY / PAUSE -->
+    <button class="play-btn" id="playBtn" type="button" aria-label="Tocar ou pausar">
+      <!-- Ícone de Play -->
+      <svg id="iconPlay" viewBox="0 0 24 24">
+        <path d="M8.5 5.65c0-.82.91-1.31 1.6-.86l9.4 6.35c.61.41.61 1.31 0 1.72l-9.4 6.35c-.69.45-1.6-.04-1.6-.86V5.65z"/>
       </svg>
+      <!-- Ícone de Pause quando está tocando -->
       <svg id="iconPause" viewBox="0 0 24 24" style="display: none;">
-        <rect x="6" y="5" width="4" height="14" rx="1.5"/>
-        <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+        <rect x="6" y="5" width="4.2" height="14" rx="1.6"/>
+        <rect x="13.8" y="5" width="4.2" height="14" rx="1.6"/>
       </svg>
     </button>
 
-    <p class="info-text" id="infoText">Toque no botão para ouvir ao vivo</p>
-  </main>
+  </div>
 
-  <audio id="radioStream" preload="none" playsinline>
-    <source src="https://cycles-lounge-tin-logo.trycloudflare.com/radio.mp3" type="audio/mpeg">
-  </audio>
+  <!-- 3. LINK DO STREAM DE ÁUDIO -->
+  <audio id="radioAudio" autoplay preload="auto"></audio>
 
+  <!-- 4. SCRIPT DE CONTROLE DO ÁUDIO -->
   <script>
-    (function () {
-      const STREAM_URL = "https://cycles-lounge-tin-logo.trycloudflare.com/radio.mp3";
-      const audio = document.getElementById("radioStream");
-      const playButton = document.getElementById("playButton");
-      const iconPlay = document.getElementById("iconPlay");
-      const iconPause = document.getElementById("iconPause");
-      const playerCard = document.getElementById("playerCard");
-      const statusLabel = document.getElementById("statusLabel");
-      const infoText = document.getElementById("infoText");
+    const STREAM_URL = 'https://cycles-lounge-tin-logo.trycloudflare.com/radio.mp3';
+    const audio = document.getElementById('radioAudio');
+    const playBtn = document.getElementById('playBtn');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
 
-      let isConnecting = false;
+    function setPlayingState(isPlaying) {
+      iconPlay.style.display = isPlaying ? 'none' : 'block';
+      iconPause.style.display = isPlaying ? 'block' : 'none';
+      playBtn.classList.toggle('playing', isPlaying);
+    }
 
-      function atualizarVisual(estado) {
-        playerCard.classList.remove("is-live");
+    function startStream() {
+      audio.src = STREAM_URL + '?t=' + Date.now();
+      audio.load();
+      audio.play()
+        .then(() => setPlayingState(true))
+        .catch(() => {
+          setPlayingState(false);
+        });
+    }
 
-        if (estado === "playing") {
-          iconPlay.style.display = "none";
-          iconPause.style.display = "block";
-          playerCard.classList.add("is-live");
-          statusLabel.textContent = "Ao Vivo";
-          infoText.textContent = "Transmitindo agora";
-        } else if (estado === "loading") {
-          iconPlay.style.display = "none";
-          iconPause.style.display = "block";
-          statusLabel.textContent = "Conectando";
-          infoText.textContent = "Conectando à transmissão ao vivo...";
-        } else if (estado === "error") {
-          iconPlay.style.display = "block";
-          iconPause.style.display = "none";
-          statusLabel.textContent = "Indisponível";
-          infoText.textContent = "Transmissão offline no momento. Toque para tentar de novo.";
-        } else {
-          iconPlay.style.display = "block";
-          iconPause.style.display = "none";
-          statusLabel.textContent = "Rádio Online";
-          infoText.textContent = "Toque no botão para ouvir ao vivo";
-        }
-      }
-
-      async function tocarAoVivo() {
-        if (isConnecting) return;
-        isConnecting = true;
-        atualizarVisual("loading");
-
-        try {
-          // Reconecta ao ponto atual da transmissão ao vivo evitando buffer antigo
-          audio.pause();
-          audio.src = STREAM_URL + "?t=" + Date.now();
-          audio.load();
-          await audio.play();
-          atualizarVisual("playing");
-        } catch (err) {
-          atualizarVisual("error");
-        } finally {
-          isConnecting = false;
-        }
-      }
-
-      function pausarRadio() {
-        isConnecting = false;
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        startStream();
+      } else {
         audio.pause();
-        audio.removeAttribute("src");
+        audio.removeAttribute('src');
         audio.load();
-        atualizarVisual("paused");
+        setPlayingState(false);
       }
+    });
 
-      playButton.addEventListener("click", () => {
-        const estaTocando = !audio.paused && !audio.ended;
-        if (estaTocando || isConnecting) {
-          pausarRadio();
-        } else {
-          tocarAoVivo();
-        }
-      });
+    audio.addEventListener('playing', () => setPlayingState(true));
+    audio.addEventListener('pause', () => setPlayingState(false));
+    audio.addEventListener('error', () => setPlayingState(false));
 
-      audio.addEventListener("playing", () => atualizarVisual("playing"));
-      audio.addEventListener("waiting", () => {
-        if (!audio.paused) atualizarVisual("loading");
-      });
-      audio.addEventListener("pause", () => {
-        if (!isConnecting) atualizarVisual("paused");
-      });
-      audio.addEventListener("error", () => {
-        if (!isConnecting) atualizarVisual("error");
-      });
-    })();
+    // Tenta iniciar automaticamente assim que a página abre
+    window.addEventListener('load', () => {
+      startStream();
+    });
+
+    // Fallback: se o navegador bloqueou no load, tenta iniciar no primeiro clique/toque na página
+    document.addEventListener('pointerdown', function onFirstInteraction() {
+      if (audio.paused) {
+        startStream();
+      }
+      document.removeEventListener('pointerdown', onFirstInteraction);
+    }, { once: true });
   </script>
 
 </body>
