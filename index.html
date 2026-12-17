@@ -5,38 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rádio Casa de Oração Jesus Te Chama</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
     body {
-      margin: 0;
-      padding: 20px;
-      background-color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 90vh;
-      font-family: Arial, sans-serif;
+      min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      background: linear-gradient(135deg, #060654 0%, #0b0b9c 50%, #1a56db 100%); padding: 20px;
     }
-    .logo {
-      width: 220px;
-      max-width: 80%;
-      border-radius: 12px;
-      margin-bottom: 40px;
+    .app {
+      background: #fff; width: 100%; max-width: 380px; border-radius: 28px;
+      padding: 32px 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); text-align: center;
     }
-    .player-container {
-      width: 100%;
-      max-width: 400px;
-      display: flex;
-      justify-content: center;
+    .live {
+      display: inline-flex; align-items: center; gap: 6px; background: #fee2e2; color: #dc2626;
+      font-size: 12px; font-weight: 800; padding: 6px 14px; border-radius: 20px; margin-bottom: 20px;
     }
+    .dot { width: 8px; height: 8px; background: #dc2626; border-radius: 50%; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .card {
+      background: linear-gradient(145deg, #0b0b9c, #1414cc); color: #fff;
+      padding: 36px 20px; border-radius: 20px; margin-bottom: 24px;
+    }
+    .card h1 { font-size: 32px; font-weight: 900; }
+    .card p { font-size: 13px; font-weight: 700; margin-top: 8px; opacity: 0.95; }
+    .status { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 20px; }
+    .btn-play {
+      width: 86px; height: 86px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #1a56db, #0b0b9c); color: #fff; font-size: 34px;
+      cursor: pointer; box-shadow: 0 10px 25px rgba(26,86,219,0.45);
+    }
+    .vol { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 0 10px; }
+    input[type="range"] { width: 100%; accent-color: #0b0b9c; }
   </style>
 </head>
 <body>
-
-  <img src="https://ibb.co" alt="Rádio Casa de Oração Jesus Te Chama" class="logo">
-
-  <div class="player-container">
-    <div data-type="newStreamPlayer" data-publicToken="74a0c97d-c9d4-4f7b-a462-cedcc637f9c5" data-theme="light" data-color="1023FF" data-channelId="" data-rendered="false" class="cstrEmbed"><a href="https://caster.fm">Shoutcast Hosting</a> <a href="https://caster.fm">Stream Hosting</a> <a href="https://caster.fm">Radio Server Hosting</a></div><script src="https://caster.fm"></script>
+  <div class="app">
+    <div class="live"><div class="dot"></div> AO VIVO</div>
+    <div class="card">
+      <h1>RÁDIO</h1>
+      <p>CASA DE ORAÇÃO JESUS TE CHAMA</p>
+    </div>
+    <div class="status" id="status">Toque no Play para ouvir</div>
+    <button class="btn-play" id="btn" onclick="tocar()">▶</button>
+    <div class="vol">
+      <span>🔈</span>
+      <input type="range" min="0" max="1" step="0.05" value="1" oninput="audio.volume=this.value">
+      <span>🔊</span>
+    </div>
+    <audio id="audio" preload="none" playsinline></audio>
   </div>
 
+  <script>
+    const audio = document.getElementById("audio");
+    const btn = document.getElementById("btn");
+    const status = document.getElementById("status");
+    let tocando = false;
+
+    audio.src = "https://same-happening-external." + "ngrok-free.dev/radio.mp3";
+
+    function tocar() {
+      if (!tocando) {
+        status.innerText = "Conectando...";
+        audio.load();
+        audio.play().then(() => {
+          tocando = true;
+          btn.innerText = "❚❚";
+          status.innerText = "Ouvindo Ao Vivo";
+        }).catch(() => {
+          status.innerText = "Rádio offline ou reconectando.";
+        });
+      } else {
+        audio.pause();
+        tocando = false;
+        btn.innerText = "▶";
+        status.innerText = "Pausado";
+      }
+    }
+  </script>
 </body>
 </html>
