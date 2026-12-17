@@ -1,83 +1,24 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rádio Casa de Oração Jesus Te Chama</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: linear-gradient(180deg, #040d21 0%, #0a193d 50%, #000000 100%);
-      color: #ffffff;
-      text-align: center;
-      padding: 20px;
-    }
-    h1 {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #e2e8f0;
-    }
-    p {
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 28px;
-    }
-    .btn-play {
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      border: 2px solid #2563eb;
-      background: #0f172a;
-      color: #3b82f6;
-      font-size: 30px;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 0 25px rgba(37, 99, 235, 0.35);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rádio Ao Vivo</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background-color: #ffffff; display: flex;
+    justify-content: center; align-items: center; overflow: hidden;
+  }
+  audio { width: 300px; max-width: 90%; }
+</style>
 </head>
 <body>
-  <h1>Rádio Casa de Oração Jesus Te Chama</h1>
-  <p id="status">Toque no botão abaixo para ouvir ao vivo</p>
-  <button class="btn-play" id="btn" onclick="tocar()">▶</button>
-  <audio id="audio" preload="none" playsinline></audio>
-
+  <audio id="player" controls autoplay playsinline></audio>
   <script>
-    const s1 = "ipod-wagon-bathroom-artist";
+    const s1 = "frequent-glance-demands-buyer";
     const s2 = ".trycloudflare" + ".com/radio.mp3";
-    const audio = document.getElementById("audio");
-    const btn = document.getElementById("btn");
-    const status = document.getElementById("status");
-    let tocando = false;
-
-    audio.src = "https://" + s1 + s2;
-
-    function tocar() {
-      if (!tocando) {
-        status.innerText = "Conectando ao vivo...";
-        audio.load();
-        audio.play().then(() => {
-          tocando = true;
-          btn.innerText = "❚❚";
-          status.innerText = "Ouvindo Ao Vivo";
-        }).catch(() => {
-          status.innerText = "Rádio offline ou reconectando.";
-        });
-      } else {
-        audio.pause();
-        tocando = false;
-        btn.innerText = "▶";
-        status.innerText = "Pausado";
-      }
-    }
+    document.getElementById('player').src = "https://" + s1 + s2;
   </script>
 </body>
 </html>
